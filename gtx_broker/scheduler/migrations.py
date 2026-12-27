@@ -1,7 +1,7 @@
 """Database migration runner for scheduler."""
 
-import sqlite3
 import logging
+import sqlite3
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -21,12 +21,14 @@ class MigrationRunner:
             "001_add_tagging",
             "002_review_worker",
             "003_worker_model_profiles",
+            "004_resource_records",
             # Add more migrations here as needed
         ]
 
     def _get_connection(self) -> sqlite3.Connection:
         """Get database connection."""
         conn = sqlite3.connect(str(self.db_path), timeout=30.0)
+        conn.execute("PRAGMA foreign_keys=ON")
         conn.row_factory = sqlite3.Row
         return conn
 
@@ -85,6 +87,7 @@ class MigrationRunner:
         conn = None
         try:
             conn = self._get_connection()
+            conn.execute("BEGIN")
             cursor = conn.cursor()
             
             # Execute each statement separately (SQLite limitation)
@@ -105,7 +108,9 @@ class MigrationRunner:
             logger.info(f"Applied migration: {migration_name}")
             return True
 
-        except Exception as e:
+        except (OSError, sqlite3.Error) as e:
+            if conn is not None:
+                conn.rollback()
             logger.error(f"Failed to apply migration {migration_name}: {e}")
             return False
         finally:
@@ -127,9 +132,8 @@ class MigrationRunner:
         # Apply pending migrations
         success = True
         for migration_name in self._migrations:
-            if migration_name not in applied:
-                if not self.run_migration(migration_name):
-                    success = False
-                    break
+            if migration_name not in applied and not self.run_migration(migration_name):
+                success = False
+                break
 
         return success
