@@ -1,48 +1,69 @@
 """Scheduler module for task orchestration."""
-from .scheduler import Scheduler, SchedulerConfig
-from .storage import StorageContract
-from .workers import WorkerRegistry, WorkerProfile, WorkerStatus, initialize_workers
-from .policies import DailyDispatchPolicy, TaskMode, ScheduleWindow, get_dispatch_policy
+from .epoch_manager import EpochManager
 from .handlers import (
-    TaskHandler,
-    HandlerResult,
-    VisionHandler,
     CodingHandler,
+    HandlerResult,
     ReviewHandler,
+    TaskHandler,
+    VisionHandler,
     get_handler_for_task,
 )
-from .epoch_manager import EpochManager
-from .quality import ImageQualityGate, QualityAssessment
-from .review import VisionReviewService
 from .model_profiles import ModelProfileError, P40ModelProfileController
+from .policies import DailyDispatchPolicy, ScheduleWindow, TaskMode, get_dispatch_policy
+from .quality import ImageQualityGate, QualityAssessment
+from .resource_records import (
+    ATTEMPT_STATES,
+    EVENT_TYPES,
+    JOB_STATES,
+    RESIDENCY_STATES,
+    RESOURCE_P40,
+    ResidencyRecord,
+    ResourceEvent,
+    ResourceRecordError,
+    ResourceRecordStore,
+)
+from .review import VisionReviewService
+from .scheduler import Scheduler, SchedulerConfig
+from .storage import StorageContract
+from .workers import WorkerProfile, WorkerRegistry, WorkerStatus, initialize_workers
 
 __all__ = [
+    # Durable resource records
+    "ATTEMPT_STATES",
+    "EVENT_TYPES",
+    "JOB_STATES",
+    "RESIDENCY_STATES",
+    "RESOURCE_P40",
+    "CodingHandler",
+    # Dispatch policies
+    "DailyDispatchPolicy",
+    "EpochManager",
+    "HandlerResult",
+    "ImageQualityGate",
+    "ModelProfileError",
+    "P40ModelProfileController",
+    "QualityAssessment",
+    "ResidencyRecord",
+    "ResourceEvent",
+    "ResourceRecordError",
+    "ResourceRecordStore",
+    "ReviewHandler",
+    "ScheduleWindow",
     # Core scheduler
     "Scheduler",
     "SchedulerConfig",
     # Storage contract
     "StorageContract",
-    # Worker registry
-    "WorkerRegistry",
-    "WorkerProfile",
-    "WorkerStatus",
-    "initialize_workers",
-    # Dispatch policies
-    "DailyDispatchPolicy",
-    "TaskMode",
-    "ScheduleWindow",
-    "get_dispatch_policy",
-    "EpochManager",
-    "VisionReviewService",
-    "ModelProfileError",
-    "P40ModelProfileController",
-    "ImageQualityGate",
-    "QualityAssessment",
     # Handlers
     "TaskHandler",
-    "HandlerResult",
+    "TaskMode",
     "VisionHandler",
-    "CodingHandler",
-    "ReviewHandler",
+    "VisionReviewService",
+    "WorkerProfile",
+    # Worker registry
+    "WorkerRegistry",
+    "WorkerStatus",
+    "get_dispatch_policy",
     "get_handler_for_task",
+    "initialize_workers",
 ]
